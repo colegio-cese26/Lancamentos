@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletim Escolar - Colégio Cese</title>
+    <style>
+        :root {
+            --azul-marinho: #002060;
+            --verde-claro: #92D050;
+            --verde-suave: #E2EFDA;
+            --cinza-fundo: #f4f6f9;
+            --texto: #333333;
+            --vermelho: #d9534f;
+            --laranja: #f0ad4e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--cinza-fundo); color: var(--texto); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        header {
+            background-color: white; padding: 15px 20px; display: flex; justify-content: space-between; 
+            align-items: center; border-bottom: 4px solid var(--azul-marinho); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-box { width: 45px; height: 45px; background-color: var(--azul-marinho); border-radius: 8px; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold; font-size: 20px; }
+        .school-info h1 { font-size: 18px; color: var(--azul-marinho); font-weight: 700; }
+        .school-info p { font-size: 12px; color: #666; }
+        
+        .user-menu { display: flex; align-items: center; gap: 15px; }
+        .user-badge { background-color: #eee; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #444; }
+        .btn-logout { background-color: var(--vermelho); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        
+        main { flex: 1; padding: 20px; max-width: 1200px; width: 100%; margin: 0 auto; }
+        
+        .card { background-color: white; border-radius: 8px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h2 { color: var(--azul-marinho); margin-bottom: 15px; font-size: 18px; border-left: 4px solid var(--verde-claro); padding-left: 10px; }
+        
+        .grid-login { max-width: 400px; margin: 80px auto; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #555; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .btn { width: 100%; padding: 10px; background-color: var(--azul-marinho); color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+        .btn:hover { background-color: #001845; }
+        
+        .filtros-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        
+        .table-container { overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; background-color: white; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: var(--azul-marinho); color: white; font-weight: 600; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .input-grade { width: 50px; padding: 4px; text-align: center; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; }
+        .input-grade:focus { border-color: var(--azul-marinho); outline: none; }
+        
+        .legenda { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; font-size: 12px; color: #666; background: #fff; padding: 10px; border-radius: 4px; }
+        .legenda-item { display: flex; align-items: center; gap: 5px; }
+        .legenda-box { width: 12px; height: 12px; border-radius: 2px; }
+        
+        .total-destaque { font-weight: bold; background-color: var(--verde-suave); }
+        .aba-container { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid #ccc; padding-bottom: 5px; }
+        .aba-btn { padding: 8px 16px; border: none; background: #e0e0e0; cursor: pointer; font-weight: bold; font-size: 13px; border-radius: 4px 4px 0 0; }
+        .aba-btn.ativa { background: var(--azul-marinho); color: white; }
+        
+        footer { background-color: var(--azul-marinho); color: white; text-align: center; padding: 10px; font-size: 12px; margin-top: auto; border-top: 4px solid var(--verde-claro); }
+    </style>
+</head>
+<body>
+
+    <header id="mainHeader" style="display:none;">
+        <div class="logo-container">
+            <div class="logo-box">C</div>
+            <div class="school-info">
+                <h1>Colégio Cese</h1>
+                <p>Sistema Integrado de Gestão Escolar</p>
+            </div>
+        </div>
+        <div class="user-menu">
+            <span class="user-badge" id="lblUsuario">Usuário</span>
+            <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="telaLogin" class="card grid-login">
+            <div style="text-align:center; margin-bottom:20px;">
+                <div class="logo-box" style="margin:0 auto 10px auto; width:60px; height:60px; font-size:26px;">C</div>
+                <h2 style="border:none; padding:0; text-align:center; margin:0;">Acesso ao Sistema</h2>
+            </div>
+            <div class="form-group">
+                <label>Usuário ou Matrícula</label>
+                <input type="text" id="txtUsuario" class="form-control" placeholder="Digite seu usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="txtSenha" class="form-control" placeholder="Digite sua senha">
+            </div>
+            <button class="btn" onclick="executarLogin()">Entrar</button>
+        </section>
+
+        <section id="telaCoordenacao" class="card" style="display:none;">
+            <h2>Painel da Coordenação / Administração Master</h2>
+            <div class="aba-container">
+                <button class="aba-btn ativa" onclick="mudarAbaCoord('gerenciamento')">Lançar/Ver Notas</button>
+                <button class="aba-btn" onclick="mudarAbaCoord('usuarios')">Controle de Usuários</button>
+            </div>
+
+            <div id="subAbaGerenciamento">
+                <div class="filtros-grid">
+                    <div class="form-group">
+                        <label>Turma</label>
+                        <select id="selTurmaCoord" class="form-control" onchange="carregarComponentesCoord()">
+                            <option value="">Selecione...</option>
+                            <option value="1ª A">1ª Série A</option>
+                            <option value="1ª B">1ª Série B</option>
+                            <option value="2ª A">2ª Série A</option>
+                            <option value="2ª B">2ª Série B</option>
+                            <option value="3ª A">3ª Série A</option>
+                            <option value="3ª B">3ª Série B</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Componente Curricular</label>
+                        <select id="selComponenteCoord" class="form-control">
+                            <option value="">Selecione a turma...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Etapa Letiva</label>
+                        <select id="selEtapaCoord" class="form-control">
+                            <option value="1">1ª Etapa (30 pontos)</option>
+                            <option value="2">2ª Etapa (35 pontos)</option>
+                            <option value="3">3ª Etapa (35 pontos)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" style="width:auto; padding:10px 25px;" onclick="buscarGradeNotas('coord')">Buscar Alunos e Notas</button>
+                
+                <div id="containerGradeCoord" class="table-container" style="display:none; margin-top:20px;">
+                    <table id="tblNotasCoord">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">Nome do Aluno</th>
+                                <th>AV1</th>
+                                <th>AV2</th>
+                                <th>AF</th>
+                                <th>SIM</th>
+                                <th>AQ</th>
+                                <th>PE</th>
+                                <th>REC</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div style="margin-top:15px; text-align:right;">
+                        <button class="btn" style="width:auto; padding:10px 30px; background-color:var(--verde-claro);" onclick="salvarGradeNotas('coord')">💾 Salvar Alterações</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="subAbaUsuarios" style="display:none;">
+                <h3>Usuários Cadastrados no Banco Remoto</h3>
+                <p style="font-size:12px; margin-bottom:15px; color:#666;">Abaixo constam as contas localizadas na coleção remota. Você pode visualizar e alterar as senhas diretamente por aqui.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">Nome Completo / Descrição</th>
+                                <th>Perfil de Acesso</th>
+                                <th>Login / Documento</th>
+                                <th>Senha Cadastrada</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyUsuariosMaster"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="telaProfessor" class="card" style="display:none;">
+            <h2>Portal do Professor</h2>
+            <div class="filtros-grid">
+                <div class="form-group">
+                    <label>Minhas Turmas / Componentes</label>
+                    <select id="selVinculoProf" class="form-control">
+                        <option value="">Selecione...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Etapa Letiva</label>
+                    <select id="selEtapaProf" class="form-control">
+                        <option value="1">1ª Etapa (30 pontos)</option>
+                        <option value="2">2ª Etapa (35 pontos)</option>
+                        <option value="3">3ª Etapa (35 pontos)</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" style="width:auto; padding:10px 25px;" onclick="buscarGradeNotas('prof')">Abrir Diário de Classe</button>
+            
+            <div id="containerGradeProf" class="table-container" style="display:none; margin-top:20px;">
+                <table id="tblNotasProf">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;">Nome do Aluno</th>
+                            <th>AV1</th>
+                            <th>AV2</th>
+                            <th>AF</th>
+                            <th>SIM</th>
+                            <th>AQ</th>
+                            <th>PE</th>
+                            <th>REC</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div style="margin-top:15px; text-align:right;">
+                    <button class="btn" style="width:auto; padding:10px 30px; background-color:var(--verde-claro);" onclick="salvarGradeNotas('prof')">💾 Registrar Notas no Sistema</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="telaAluno" class="card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+                <h2 style="margin:0;">Boletim de Desempenho Escolar</h2>
+                <div style="background-color:var(--azul-marinho); color:white; padding:5px 15px; border-radius:4px; font-size:13px; font-weight:bold;" id="lblTurmaAluno">
+                    Turma: --
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="tblBoletimCompleto">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="text-align:left; min-width:180px;">Componente Curricular</th>
+                            <th colspan="3">1ª Etapa (30 pts)</th>
+                            <th colspan="3">2ª Etapa (35 pts)</th>
+                            <th colspan="3">3ª Etapa (35 pts)</th>
+                            <th rowspan="2">Anual</th>
+                            <th rowspan="2">Resultado</th>
+                        </tr>
+                        <tr>
+                            <th>Parciais</th>
+                            <th>Rec</th>
+                            <th>Total</th>
+                            <th>Parciais</th>
+                            <th>Rec</th>
+                            <th>Total</th>
+                            <th>Parciais</th>
+                            <th>Rec</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyBoletim"></tbody>
+                </table>
+            </div>
+            
+            <div class="legenda">
+                <div class="legenda-item"><div class="legenda-box" style="background-color:#fff; border:1px solid #ddd;"></div><span>AV1, AV2, AF, SIM, AQ, PE somados</span></div>
+                <div class="legenda-item"><div class="legenda-box" style="background-color:var(--verde-suave);"></div><span>Nota final da respectiva etapa letiva</span></div>
+                <div class="legenda-item"><span style="color:var(--vermelho); font-weight:bold;">* Abaixo de 60%</span><span>Alerta de rendimento insatisfatório</span></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Colégio Cese. Todos os direitos reservados. Gestor de Notas v2.4</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Configuração Remota do Firebase do Colégio Cese
+        const firebaseConfig = {
+            authDomain: "cese-boletim.firebaseapp.com",
+            projectId: "cese-boletim",
+            storageBucket: "cese-boletim.appspot.com",
+            messagingSenderId: "367332252125",
+            appId: "1:367332252125:web:2c7304cc86300188ef39da"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // VARIÁVEIS DE SESSÃO GLOBAL DO APP
+        let sessionUser = null;
+        let listaAlunosGlobal = [];
+
+        // MAPEAMENTO FIXO DE COMPONENTES POR SÉRIE
+        const matrizComponentes = {
+            "1ª SÉRIE": ["Língua Portuguesa", "Álgebra", "Geometria", "História Geral", "História do Brasil", "Química", "Física", "Projeto de Vida", "Filosofia/Sociologia", "Repertório Cultural (Arte)", "Literatura", "Redação", "Inglês", "Biologia", "Geografia", "Educação Física"],
+            "2ª SÉRIE": ["Língua Portuguesa", "Álgebra", "Geometria", "História Geral", "História do Brasil", "Química", "Física", "Projeto de Vida", "Filosofia/Sociologia", "Repertório Cultural (Arte)", "Literatura", "Redação", "Inglês", "Biologia", "Geografia", "Educação Física"],
+            "3ª SÉRIE": ["Língua Portuguesa", "Álgebra", "Geometria", "História Geral", "História do Brasil", "Química", "Física", "Projeto de Vida", "Filosofia/Sociologia", "Repertório Cultural (Arte)", "Literatura", "Redação", "Inglês", "Biologia", "Geografia", "Educação Física"]
+        };
+
+        // FUNÇÃO AUXILIAR PARA NORMALIZAR CHAVES DE COMPONENTES (Corrige o bug do boletim vazio)
+        function gerarChaveComponente(nome) {
+            return nome
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-zA-Z0-9\s]/g, "")
+                .replace(/\s+/g, "_");
+        }
+
+        // CONTROLADORES DE INTERFACE E EXIBIÇÃO DE TELAS
+        window.executarLogin = async function() {
+            let userText = document.getElementById("txtUsuario").value.trim();
+            let passText = document.getElementById("txtSenha").value.trim();
+
+            if(!userText || !passText) {
+                alert("Por favor, preencha todos os campos.");
+                return;
+            }
+
+            try {
+                const userDocRef = doc(db, "usuarios", userText);
+                const userSnap = await getDoc(userDocRef);
+
+                if(!userSnap.exists()) {
+                    alert("Usuário ou matrícula não localizada.");
+                    return;
+                }
+
+                let userData = userSnap.data();
+
+                if(userData.senha !== passText) {
+                    alert("Senha incorreta. Verifique os dados.");
+                    return;
+                }
+
+                sessionUser = { usuario: userText, ...userData };
+                document.getElementById("lblUsuario").innerText = userData.nomeReal || userText;
+                document.getElementById("telaLogin").style.display = "none";
+                document.getElementById("mainHeader").style.display = "flex";
+
+                direcionarPainelPorPerfil(userData.perfil);
+
+            } catch(e) {
+                console.error(e);
+                alert("Erro ao realizar autenticação no servidor remoto.");
+            }
+        };
+
+        window.fazerLogout = function() {
+            sessionUser = null;
+            document.getElementById("mainHeader").style.display = "none";
+            document.getElementById("telaCoordenacao").style.display = "none";
+            document.getElementById("telaProfessor").style.display = "none";
+            document.getElementById("telaAluno").style.display = "none";
+            document.getElementById("txtUsuario").value = "";
+            document.getElementById("txtSenha").value = "";
+            document.getElementById("telaLogin").style.display = "block";
+        };
+
+        function direcionarPainelPorPerfil(perfil) {
+            if(perfil === "coordenacao") {
+                document.getElementById("telaCoordenacao").style.display = "block";
+                carregarListaUsuariosMaster();
+            } else if(perfil === "professor") {
+                document.getElementById("telaProfessor").style.display = "block";
+                construirVinculosProfessor();
+            } else if(perfil === "aluno") {
+                document.getElementById("telaAluno").style.display = "block";
+                document.getElementById("lblTurmaAluno").innerText = `Turma: ${sessionUser.turma || 'Não vinculada'}`;
+                construirBoletimFamilia();
+            }
+        }
+
+        window.mudarAbaCoord = function(aba) {
+            if(aba === 'gerenciamento') {
+                document.getElementById("subAbaGerenciamento").style.display = "block";
+                document.getElementById("subAbaUsuarios").style.display = "none";
+                document.querySelectorAll(".aba-btn")[0].classList.add("ativa");
+                document.querySelectorAll(".aba-btn")[1].classList.remove("ativa");
+            } else {
+                document.getElementById("subAbaGerenciamento").style.display = "none";
+                document.getElementById("subAbaUsuarios").style.display = "block";
+                document.querySelectorAll(".aba-btn")[0].classList.remove("ativa");
+                document.querySelectorAll(".aba-btn")[1].classList.add("ativa");
+                carregarListaUsuariosMaster();
+            }
+        };
+
+        // ROTINAS DO PAINEL ADMINISTRATIVO / COORDENAÇÃO
+        window.carregarComponentesCoord = function() {
+            let turma = document.getElementById("selTurmaCoord").value;
+            let comboComp = document.getElementById("selComponenteCoord");
+            comboComp.innerHTML = '<option value="">Selecione...</option>';
+
+            if(!turma) return;
+
+            let chaveSerie = "1ª SÉRIE";
+            if(turma.includes("2ª")) chaveSerie = "2ª SÉRIE";
+            if(turma.includes("3ª")) chaveSerie = "3ª SÉRIE";
+
+            let lista = matrizComponentes[chaveSerie] || [];
+            lista.forEach(c => {
+                comboComp.innerHTML += `<option value="${c}">${c}</option>`;
+            });
+        };
+
+        async function carregarListaUsuariosMaster() {
+            let tbody = document.getElementById("tbodyUsuariosMaster");
+            tbody.innerHTML = `<tr><td colspan="5">Carregando dados remotos...</td></tr>`;
+
+            try {
+                let snap = await getDocs(collection(db, "usuarios"));
+                tbody.innerHTML = "";
+                
+                let lista = [];
+                snap.forEach(d => { lista.push({ usuario: d.id, ...d.data() }); });
+                
+                lista.sort((a,b) => (a.perfil > b.perfil) ? 1 : -1);
+
+                lista.forEach(u => {
+                    let tr = document.createElement("tr");
+                    let badgeStyle = "background-color:#ccc; color:white;";
+                    if(u.perfil === "coordenacao") badgeStyle = "background-color:var(--azul-marinho); color:white;";
+                    if(u.perfil === "professor") badgeStyle = "background-color:var(--laranja); color:white;";
+                    if(u.perfil === "aluno") badgeStyle = "background-color:var(--verde-claro); color:white;";
+
+                    let labelPerfil = u.perfil === "coordenacao" ? "COORDENAÇÃO" : (u.perfil === "professor" ? "PROFESSOR" : "ALUNO / FAMÍLIA");
+                    
+                    tr.innerHTML = `
+                        <td style="text-align:left;"><strong>${u.nomeReal || "Administrador Master"}</strong></td>
+                        <td><span style="padding:3px 7px; border-radius:4px; font-weight:bold; font-size:11px; ${badgeStyle}">${labelPerfil}</span></td>
+                        <td><code>${u.usuario}</code></td>
+                        <td><input type="text" value="${u.senha}" class="input-grade" style="width:130px; font-family:monospace;" id="input_senha_usr_${u.usuario}"></td>
+                        <td><button class="btn" style="width:auto; padding:4px 12px; font-size:12px;" id="btn_save_usr_${u.usuario}">💾 Salvar</button></td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    document.getElementById(`btn_save_usr_${u.usuario}`).addEventListener('click', async () => {
+                        let novaSenha = document.getElementById(`input_senha_usr_${u.usuario}`).value.trim();
+                        if(!novaSenha) return alert("A senha não pode estar em branco.");
+                        await setDoc(doc(db, "usuarios", u.usuario), { senha: novaSenha }, { merge: true });
+                        alert(`Senha de ${u.usuario} atualizada no banco remoto com sucesso!`);
+                    });
+                });
+            } catch(err) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color:red;">Falha ao obter usuários do Firestore.</td></tr>`;
+            }
+        }
+
+        // ROTINAS DO PORTAL DO PROFESSOR
+        async function construirVinculosProfessor() {
+            let combo = document.getElementById("selVinculoProf");
+            combo.innerHTML = '<option value="">Selecione...</option>';
+
+            try {
+                let q = query(collection(db, "professores"), where("usuario", "==", sessionUser.usuario));
+                let snap = await getDocs(q);
+
+                snap.forEach(d => {
+                    let data = d.data();
+                    let itemText = `${data.turma} - ${data.componente}`;
+                    let itemVal = `${data.turma}|${data.componente}`;
+                    combo.innerHTML += `<option value="${itemVal}">${itemText}</option>`;
+                });
+            } catch(e) {
+                alert("Erro ao ler dados de atribuição do professor.");
+            }
+        }
+
+        // NÚCLEO CENTRAL DE CARREGAMENTO DE ALUNOS E NOTAS
+        window.buscarGradeNotas = async function(origem) {
+            let turma = "", componente = "", etapa = "", containerId = "", tbodyId = "";
+
+            if(origem === 'coord') {
+                turma = document.getElementById("selTurmaCoord").value;
+                componente = document.getElementById("selComponenteCoord").value;
+                etapa = document.getElementById("selEtapaCoord").value;
+                containerId = "containerGradeCoord";
+                tbodyId = "tblNotasCoord";
+            } else {
+                let vinculo = document.getElementById("selVinculoProf").value;
+                if(!vinculo) { alert("Selecione uma atribuição válida."); return; }
+                let partes = vinculo.split("|");
+                turma = partes[0];
+                componente = partes[1];
+                etapa = document.getElementById("selEtapaProf").value;
+                containerId = "containerGradeProf";
+                tbodyId = "tblNotasProf";
+            }
+
+            if(!turma || !componente || !etapa) {
+                alert("Preencha todos os parâmetros para busca.");
+                return;
+            }
+
+            let tableBody = document.getElementById(tbodyId).getElementsByTagName("tbody")[0];
+            tableBody.innerHTML = `<tr><td colspan="9">Buscando lançamentos no Firestore remoto...</td></tr>`;
+            document.getElementById(containerId).style.display = "block";
+
+            try {
+                // 1. Obter alunos daquela respectiva turma
+                let qAlunos = query(collection(db, "usuarios"), where("perfil", "==", "aluno"), where("turma", "==", turma));
+                let snapAlunos = await getDocs(qAlunos);
+                
+                listaAlunosGlobal = [];
+                snapAlunos.forEach(d => {
+                    listaAlunosGlobal.push({ id: d.id, ...d.data() });
+                });
+
+                listaAlunosGlobal.sort((a,b) => (a.nomeReal > b.nomeReal) ? 1 : -1);
+
+                if(listaAlunosGlobal.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="9">Nenhum aluno cadastrado para a turma ${turma}.</td></tr>`;
+                    return;
+                }
+
+                // 2. Buscar todas as notas já existentes da combinação
+                let compKey = gerarChaveComponente(componente);
+                let qNotas = query(
+                    collection(db, "lancamentos"), 
+                    where("turma", "==", turma),
+                    where("etapa", "==", Number(etapa)),
+                    where("componenteKey", "==", compKey)
+                );
+                let snapNotas = await getDocs(qNotas);
+                
+                let mapaNotas = {};
+                snapNotas.forEach(d => {
+                    let data = d.data();
+                    mapaNotas[data.alunoId] = data.notas || {};
+                });
+
+                // 3. Montar a visualização das tabelas de digitação
+                tableBody.innerHTML = "";
+                listaAlunosGlobal.forEach(aluno => {
+                    let n = mapaNotas[aluno.id] || { av1:0, av2:0, af:0, sim:0, aq:0, pe:0, rec:0 };
+                    let total = (parseFloat(n.av1)||0) + (parseFloat(n.av2)||0) + (parseFloat(n.af)||0) + (parseFloat(n.sim)||0) + (parseFloat(n.aq)||0) + (parseFloat(n.pe)||0);
+                    if((parseFloat(n.rec)||0) > total) total = parseFloat(n.rec);
+
+                    let tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td style="text-align:left;"><strong>${aluno.nomeReal}</strong><br><small style="color:#888;">${aluno.id}</small></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.av1 ?? 0}" data-field="av1" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.av2 ?? 0}" data-field="av2" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.af ?? 0}" data-field="af" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.sim ?? 0}" data-field="sim" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.aq ?? 0}" data-field="aq" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" value="${n.pe ?? 0}" data-field="pe" data-aluno="${aluno.id}"></td>
+                        <td><input type="number" step="0.1" class="input-grade" style="border-color:var(--laranja);" value="${n.rec ?? 0}" data-field="rec" data-aluno="${aluno.id}"></td>
+                        <td class="total-destaque" id="lbl_tot_${aluno.id}">${total.toFixed(1)}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                // Adicionar escuta em tempo real para recalcular os totais visuais
+                document.querySelectorAll(`#${tbodyId} .input-grade`).forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let aId = e.target.getAttribute("data-aluno");
+                        recalcularLinhaTotalDinamico(tbodyId, aId);
+                    });
+                });
+
+            } catch(err) {
+                console.error(err);
+                tableBody.innerHTML = `<tr><td colspan="9" style="color:red;">Falha crítica ao estruturar diário de notas.</td></tr>`;
+            }
+        };
+
+        function recalcularLinhaTotalDinamico(tbodyId, aId) {
+            let inputs = document.querySelectorAll(`#${tbodyId} input[data-aluno="${aId}"]`);
+            let valores = {};
+            inputs.forEach(i => {
+                valores[i.getAttribute("data-field")] = parseFloat(i.value) || 0;
+            });
+
+            let somaParciais = valores.av1 + valores.av2 + valores.af + valores.sim + valores.aq + valores.pe;
+            let final = somaParciais;
+            if(valores.rec > somaParciais) {
+                final = valores.rec;
+            }
+
+            document.getElementById(`lbl_tot_${aId}`).innerText = final.toFixed(1);
+        }
+
+        // ROTINA DE PERSISTÊNCIA DAS NOTAS NO FIRESTORE
+        window.saveGradeNotas = window.salvarGradeNotas = async function(origem) {
+            let turma = "", componente = "", etapa = "", tbodyId = "";
+
+            if(origem === 'coord') {
+                turma = document.getElementById("selTurmaCoord").value;
+                componente = document.getElementById("selComponenteCoord").value;
+                etapa = document.getElementById("selEtapaCoord").value;
+                tbodyId = "tblNotasCoord";
+            } else {
+                let vinculo = document.getElementById("selVinculoProf").value;
+                let partes = vinculo.split("|");
+                turma = partes[0];
+                componente = partes[1];
+                etapa = document.getElementById("selEtapaProf").value;
+                tbodyId = "tblNotasProf";
+            }
+
+            let inputs = document.querySelectorAll(`#${tbodyId} .input-grade`);
+            if(inputs.length === 0) return;
+
+            let dadosPorAluno = {};
+            inputs.forEach(i => {
+                let aId = i.getAttribute("data-aluno");
+                let field = i.getAttribute("data-field");
+                let val = parseFloat(i.value) || 0;
+
+                if(!dadosPorAluno[aId]) dadosPorAluno[aId] = {};
+                dadosPorAluno[aId][field] = val;
+            });
+
+            let contErros = 0;
+            let contSucessos = 0;
+            let compKey = gerarChaveComponente(componente);
+
+            for(let aId in dadosPorAluno) {
+                let notas = dadosPorAluno[aId];
+                let totalEtapa = notas.av1 + notas.av2 + notas.af + notas.sim + notas.aq + notas.pe;
+                if(notas.rec > totalEtapa) totalEtapa = notas.rec;
+
+                // ID Unificado do lançamento usando a chave normalizada
+                let idNota = `${aId}_Etapa${etapa}_${compKey}`;
+
+                try {
+                    await setDoc(doc(db, "lancamentos", idNota), {
+                        alunoId: aId,
+                        turma: turma,
+                        etapa: Number(etapa),
+                        componente: componente, // Mantém o nome visual para auditoria se necessário
+                        componenteKey: compKey,  // Adiciona a chave limpa e sem acentos
+                        notas: notas,
+                        totalEtapa: totalEtapa
+                    }, { merge: true });
+                    contSucessos++;
+                } catch(err) {
+                    console.error(err);
+                    contErros++;
+                }
+            }
+
+            if(contErros === 0) {
+                alert(`Sucesso! Notas de ${contSucessos} alunos salvas no servidor remotos com sucesso.`);
+                buscarGradeNotas(origem);
+            } else {
+                alert(`Operação concluída com avisos. Sucessos: ${contSucessos} | Erros de rede: ${contErros}`);
+            }
+        };
+
+        // EXIBIÇÃO EM TEMPO REAL DO BOLETIM DO ALUNO / FAMÍLIA
+        async function construirBoletimFamilia() {
+            let tbody = document.getElementById("tbodyBoletim");
+            tbody.innerHTML = `<tr><td colspan="12">Computando notas do banco remotos do Colégio Cese...</td></tr>`;
+
+            let serieAluno = "1ª SÉRIE";
+            if(sessionUser.turma && sessionUser.turma.includes("2ª")) serieAluno = "2ª SÉRIE";
+            if(sessionUser.turma && sessionUser.turma.includes("3ª")) serieAluno = "3ª SÉRIE";
+
+            let listaComponentesAtivos = matrizComponentes[serieAluno] || [];
+
+            try {
+                // Busca os lançamentos associados à matrícula do aluno ativo
+                let q = query(collection(db, "lancamentos"), where("alunoId", "==", sessionUser.usuario));
+                let snap = await getDocs(q);
+
+                // Matriz para guardar as notas estruturadas por Etapa e por ComponenteKey
+                let matrizNotas = { 
+                    1: {}, 
+                    2: {}, 
+                    3: {} 
+                };
+
+                snap.forEach(d => {
+                    let data = d.data();
+                    let e = data.etapa;
+                    // Se o documento antigo não tiver a "componenteKey", gera em tempo de execução para não dar erro
+                    let cKey = data.componenteKey || gerarChaveComponente(data.componente);
+                    
+                    if(matrizNotas[e]) {
+                        matrizNotas[e][cKey] = {
+                            notas: data.notas || {},
+                            totalEtapa: data.totalEtapa || 0
+                        };
+                    }
+                });
+
+                tbody.innerHTML = "";
+
+                // Renderiza cada linha do boletim casando as chaves
+                listaComponentesAtivos.forEach(comp => {
+                    let compKey = gerarChaveComponente(comp);
+
+                    let b1 = matrizNotas[1][compKey] || { totalEtapa: null, notas: {} };
+                    let b2 = matrizNotas[2][compKey] || { totalEtapa: null, notas: {} };
+                    let b3 = matrizNotas[3][compKey] || { totalEtapa: null, notas: {} };
+
+                    let somaParciais1 = (b1.notas.av1||0) + (b1.notas.av2||0) + (b1.notas.af||0) + (b1.notas.sim||0) + (b1.notas.aq||0) + (b1.notas.pe||0);
+                    let somaParciais2 = (b2.notas.av1||0) + (b2.notas.av2||0) + (b2.notas.af||0) + (b2.notas.sim||0) + (b2.notas.aq||0) + (b2.notas.pe||0);
+                    let somaParciais3 = (b3.notas.av1||0) + (b3.notas.av2||0) + (b3.notas.af||0) + (b3.notas.sim||0) + (b3.notas.aq||0) + (b3.notas.pe||0);
+
+                    let txtP1 = b1.totalEtapa !== null ? somaParciais1.toFixed(1) : "-";
+                    let txtR1 = b1.notas.rec ? (b1.notas.rec).toFixed(1) : "-";
+                    let txtT1 = b1.totalEtapa !== null ? (b1.totalEtapa).toFixed(1) : "-";
+
+                    let txtP2 = b2.totalEtapa !== null ? somaParciais2.toFixed(1) : "-";
+                    let txtR2 = b2.notas.rec ? (b2.notas.rec).toFixed(1) : "-";
+                    let txtT2 = b2.totalEtapa !== null ? (b2.totalEtapa).toFixed(1) : "-";
+
+                    let txtP3 = b3.totalEtapa !== null ? somaParciais3.toFixed(1) : "-";
+                    let txtR3 = b3.notas.rec ? (b3.notas.rec).toFixed(1) : "-";
+                    let txtT3 = b3.totalEtapa !== null ? (b3.totalEtapa).toFixed(1) : "-";
+
+                    // Cálculo da Nota Anual Acumulada
+                    let notaAnual = (b1.totalEtapa||0) + (b2.totalEtapa||0) + (b3.totalEtapa||0);
+                    let corAnual = notaAnual < 60 ? "color:var(--vermelho); font-weight:bold;" : "font-weight:bold; color:green;";
+                    
+                    let statusResultado = "Cursando";
+                    if(b1.totalEtapa !== null && b2.totalEtapa !== null && b3.totalEtapa !== null) {
+                        statusResultado = notaAnual >= 60 ? "Aprovado" : "Reprovado/Rec. Final";
+                    }
+
+                    let styleT1 = b1.totalEtapa !== null && b1.totalEtapa < 18 ? "color:var(--vermelho); font-weight:bold;" : "";
+                    let styleT2 = b2.totalEtapa !== null && b2.totalEtapa < 21 ? "color:var(--vermelho); font-weight:bold;" : "";
+                    let styleT3 = b3.totalEtapa !== null && b3.totalEtapa < 21 ? "color:var(--vermelho); font-weight:bold;" : "";
+
+                    let tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td style="text-align:left; font-weight:600;">${comp}</td>
+                        <td>${txtP1}</td>
+                        <td>${txtR1}</td>
+                        <td class="total-destaque" style="${styleT1}">${txtT1}</td>
+                        <td>${txtP2}</td>
+                        <td>${txtR2}</td>
+                        <td class="total-destaque" style="${styleT2}">${txtT2}</td>
+                        <td>${txtP3}</td>
+                        <td>${txtR3}</td>
+                        <td class="total-destaque" style="${styleT3}">${txtT3}</td>
+                        <td style="${corAnual}">${notaAnual.toFixed(1)}</td>
+                        <td style="font-weight:bold;">${statusResultado}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch(e) {
+                console.error(e);
+                tbody.innerHTML = `<tr><td colspan="12" style="color:red; font-weight:bold;">Falha ao computar dados do Boletim Escolar.</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>
